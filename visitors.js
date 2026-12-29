@@ -250,7 +250,14 @@
 
   function updateText() {
     if (!snapshot) return;
-    const {visitors, views, regions} = snapshot;
+    const {visitors, views, regions, asOf} = snapshot;
+    const totals = find('.visitor-totals');
+    if (asOf) {
+      const date = new Date(asOf).toLocaleString(zh() ? 'zh-CN' : 'en-US');
+      totals.title = tr('Last saved on ', '数据保存于 ') + date;
+    } else {
+      totals.removeAttribute('title');
+    }
     find('#visit-people').textContent = number(visitors);
     find('#visit-views').textContent = number(views);
     const codes = Object.keys(regions).filter(k => k !== 'XX' && /^[A-Z]{2}$/.test(k) && regions[k] > 0);
@@ -275,8 +282,9 @@
     snapshot = data;
     panel.hidden = false;
     updateText();
-    // The browser may have resolved the fragment while the counter was hidden.
-    if (opening && location.hash === '#visitors' && scrollY < 1) {
+    // A reload may restore the old scroll position before this section exists.
+    // Jump only once on reveal, never when live totals replace the snapshot.
+    if (opening && location.hash === '#visitors') {
       panel.scrollIntoView({behavior:'instant'});
     }
     resize();
